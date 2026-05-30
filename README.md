@@ -23,6 +23,7 @@ The application provides a GUI-based workflow for secure admin login, citizen re
 ## Features
 
 ### Core Features
+
 - Secure admin login
 - Citizen registration
 - View all registered citizens
@@ -38,16 +39,19 @@ The application provides a GUI-based workflow for secure admin login, citizen re
 ## Advanced Features
 
 ### Security System
+
 - Password hashing using OpenSSL
 - PBKDF2 + SHA256 key derivation
 - Random salt generation
 - Secure authentication system
 
 ### QR Verification System
+
 - Generate QR codes for citizen records
 - QR-based verification data output
 
 ### NID Application Guide
+
 - NID application guide window
 - Required documents information
 - Eligibility guidelines
@@ -70,10 +74,13 @@ The application provides a GUI-based workflow for secure admin login, citizen re
 ## System Modules
 
 ### 1. Authentication Module
+
 Provides secure admin login functionality using encrypted password verification.
 
 ### 2. Citizen Management Module
+
 Handles:
+
 - Registration
 - Searching
 - Updating
@@ -81,10 +88,13 @@ Handles:
 - Viewing citizen records
 
 ### 3. Database Module
+
 Stores all citizen information securely using SQLite database.
 
 ### 4. Audit Log Module
+
 Tracks important activities such as:
+
 - Registration
 - Search
 - Update
@@ -92,6 +102,7 @@ Tracks important activities such as:
 - QR generation
 
 ### 5. QR Module
+
 Generates QR codes containing citizen verification data.
 
 ---
@@ -227,7 +238,9 @@ Generates QR codes containing citizen verification data.
 ## Database Tables
 
 ### citizens
+
 Stores citizen information:
+
 - NID
 - Name
 - DOB
@@ -238,9 +251,11 @@ Stores citizen information:
 - Status
 
 ### users
+
 Stores admin login information securely.
 
 ### audit_logs
+
 Stores system activity history.
 
 ---
@@ -299,6 +314,7 @@ Password: mdnaim2004@
 ## GUI Preview
 
 The system includes:
+
 - Professional login interface
 - Admin dashboard
 - Citizen management forms
@@ -332,6 +348,7 @@ The system includes:
 ## Project Objectives
 
 The goal of this project is to develop a secure and user-friendly digital identity management system that demonstrates:
+
 - Secure data handling
 - Database integration
 - GUI application development
@@ -359,9 +376,38 @@ This project is developed for educational and academic purposes.
 ## Project Status
 
 Completed with:
+
 - Secure authentication
 - Full CRUD operations
 - QR generation
 - GTK GUI
 - Database integration
 - Security features
+
+---
+
+## Cross-platform build & run
+
+This project is primarily developed and tested on Linux. To help run it on other platforms (macOS, Windows), use the provided helpers:
+
+- Unix-like (Linux / macOS):
+
+```bash
+./run.sh        # launcher: will try to build then run (prefers C helper if present)
+gcc build_and_run.c -o build_and_run   # compile the C-only helper
+./build_and_run                       # build_and_run will compile nid_system and run it
+```
+
+- Windows (MSYS2 / MinGW):
+
+```bat
+run.bat         # attempts to build with gcc and run nid_system.exe
+gcc build_and_run.c -o build_and_run.exe
+build_and_run.exe
+```
+
+Notes:
+
+- On macOS you may need to install GTK3 via Homebrew (`brew install gtk+3 pkg-config openssl sqlite qrencode`) and ensure `pkg-config` is on your `PATH`.
+- On Windows we recommend MSYS2: install `mingw-w64-x86_64-toolchain`, `mingw-w64-x86_64-gtk3`, `mingw-w64-x86_64-openssl`, `mingw-w64-x86_64-sqlite3`, `mingw-w64-x86_64-libqrencode` and run from the MinGW shell.
+- If build fails, review the dependency section earlier in this README for package names and installation commands.
