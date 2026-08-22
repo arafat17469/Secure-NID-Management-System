@@ -1,161 +1,413 @@
-# 🚀 Secure NID Management System
+```
+███████╗███████╗ ██████╗██╗   ██╗██████╗ ███████╗    ███╗   ██╗██╗██████╗ 
+██╔════╝██╔════╝██╔════╝██║   ██║██╔══██╗██╔════╝    ████╗  ██║██║██╔══██╗
+███████╗█████╗  ██║     ██║   ██║██████╔╝█████╗      ██╔██╗ ██║██║██║  ██║
+╚════██║██╔══╝  ██║     ██║   ██║██╔══██╗██╔══╝      ██║╚██╗██║██║██║  ██║
+███████║███████╗╚██████╗╚██████╔╝██║  ██║███████╗    ██║ ╚████║██║██████╔╝
+╚══════╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝    ╚═╝  ╚═══╝╚═╝╚═════╝ 
 
-A **highly secure and efficient** National ID (NID) management system built in C, designed to **register, authenticate, and manage** citizen data with encryption and role-based access control.
+███╗   ███╗ █████╗ ███╗   ██╗ █████╗  ██████╗ ███████╗███╗   ███╗███████╗███╗   ██╗████████╗
+████╗ ████║██╔══██╗████╗  ██║██╔══██╗██╔════╝ ██╔════╝████╗ ████║██╔════╝████╗  ██║╚══██╔══╝
+██╔████╔██║███████║██╔██╗ ██║███████║██║  ███╗█████╗  ██╔████╔██║█████╗  ██╔██╗ ██║   ██║   
+██║╚██╔╝██║██╔══██║██║╚██╗██║██╔══██║██║   ██║██╔══╝  ██║╚██╔╝██║██╔══╝  ██║╚██╗██║   ██║   
+██║ ╚═╝ ██║██║  ██║██║ ╚████║██║  ██║╚██████╔╝███████╗██║ ╚═╝ ██║███████╗██║ ╚████║   ██║   
+╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝     ╚═╝╚══════╝╚═╝  ╚═══╝   ╚═╝
+```
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Platform: Windows, macOS, Linux](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-green)](#installation)
-[![C Programming](https://img.shields.io/badge/Language-C-orange.svg)](https://en.wikipedia.org/wiki/C_(programming_language))
-[![Security: OpenSSL](https://img.shields.io/badge/Security-OpenSSL-yellow.svg)](https://www.openssl.org/)
+A desktop **National ID (NID) Management System** built with **C**, **GTK+3**, **SQLite**, **OpenSSL**, and **libqrencode**.
 
----
-
-## 📖 Table of Contents
-- [🔹 Features](#-features)
-- [🔹 Technical Highlights](#-technical-highlights)
-- [🔹 Installation Guide](#-installation-guide)
-  - [Windows](#windows-installation)
-  - [🍏 macOS Installation](#-macos-installation)
-  - [🐧 Linux Installation](#-linux-installation)
-- [🔹 Usage](#-usage)
-- [🔹 Database & Security](#-database--security)
-- [🔹 Security System](#-security-system)
-- [🔹 API Integration (Future)](#-api-integration-future)
-- [🔹 Roadmap](#-roadmap)
-- [🔹 Contribution](#-contribution)
-- [🔹 License](#-license)
-- [🔹 Frequently Asked Questions (FAQ)](#-frequently-asked-questions-faq)
-- [📋 Future Enhancements](#-future-enhancements)
+The application provides a GUI-based workflow for secure admin login, citizen record management, audit logging, and QR code generation.
 
 ---
 
-## 🔹 Features
-✅ **Secure Registration** – Collects user details and generates a **unique 10-digit** National ID.  
-✅ **Role-Based Access Control** – Supports **Admin, Officer, and Auditor** roles.  
-✅ **Advanced Authentication** – Password hashing & encryption using **OpenSSL**.  
-✅ **Audit Logging** – Tracks all actions (e.g., register, update, delete).  
-✅ **Secure Data Storage** – Uses AES/RSA encryption for storing sensitive data.  
-✅ **Cross-Platform Support** – Works on **Windows, macOS, and Linux**.  
-✅ **Command-Line Interface (CLI)** – Simple and efficient terminal-based UI.  
+## Features
+
+### Core Features
+
+- Secure admin login
+- Citizen registration
+- View all registered citizens
+- Search citizen records by NID
+- Update citizen information
+- Delete citizen records
+- Audit log tracking
+- SQLite database integration
+- Graphical user interface using GTK+3
 
 ---
 
-## 🔹 Technical Highlights
-🔒 **Security & Performance Enhancements**
-- **SHA-256 Hashing**: Secure password storage with **10,000 PBKDF2 iterations**.
-- **Real-Time Logging**: Stores up to **1,000 audit entries** for accountability.
-- **Data Integrity**: Automatic timestamps (`created_at`, `last_modified`).
-- **Input Sanitization**: Buffer overflow protection via fixed-size inputs.
+## Advanced Features
+
+### Security System
+
+- Password hashing using OpenSSL
+- PBKDF2 + SHA256 key derivation
+- Random salt generation
+- Secure authentication system
+
+### QR Verification System
+
+- Generate QR codes for citizen records
+- QR-based verification data output
+
+### NID Application Guide
+
+- NID application guide window
+- Required documents information
+- Eligibility guidelines
+- Citizen support information
 
 ---
 
-## 🔹 Security System
-- **AES-256 & RSA Encryption**: Ensures secure storage of sensitive data.
-- **Two-Factor Authentication (2FA)**: Future implementation for extra security.
-- **Access Control Lists (ACLs)**: Restricts data access based on user roles.
-- **Real-Time Intrusion Detection**: Logs and prevents unauthorized access.
-- **Secure Communication**: Uses OpenSSL for encrypted data transmission.
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| C Programming | Core Development |
+| GTK+3 | GUI Development |
+| SQLite3 | Database Management |
+| OpenSSL | Security & Encryption |
+| libqrencode | QR Code Generation |
 
 ---
 
-## 🔹 Installation Guide
+## System Modules
 
-### 🖥 Windows Installation
-1. **Install GCC Compiler**
-   - Download and install [MinGW-w64](https://www.mingw-w64.org/).
-   - Add `C:\mingw\bin` to your **System PATH**.
+### 1. Authentication Module
 
-2. **Install OpenSSL**
-   - Download OpenSSL from [slproweb](https://slproweb.com/products/Win32OpenSSL.html).
-   - Install and add OpenSSL’s `bin` folder to your **System PATH**.
+Provides secure admin login functionality using encrypted password verification.
 
-3. **Compile & Run**
-   ```sh
-   gcc Secure_NID_Management_System.c -o nid_management.exe -lssl -lcrypto
-   nid_management.exe
-   wsl --install
-   sudo apt update
-   sudo apt install gcc
-   
-   ```
+### 2. Citizen Management Module
 
-### 🍏 macOS Installation
+Handles:
 
-1. **Install Xcode Command Line Tools**
-   ```sh
-   xcode-select --install
-   ```
+- Registration
+- Searching
+- Updating
+- Deleting
+- Viewing citizen records
 
-2. **Install Homebrew & OpenSSL**
-   ```sh
-   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-   brew install openssl
-   ```
+### 3. Database Module
 
-3. **Compile & Run**
-   ```sh
-   gcc Secure_NID_Management_System.c -o nid_management -I/usr/local/opt/openssl/include -L/usr/local/opt/openssl/lib -lssl -lcrypto
-   ./nid_management
-   ```
+Stores all citizen information securely using SQLite database.
 
-## 🚀 Installation (Ubuntu/Linux)
+### 4. Audit Log Module
 
-### Prerequisites
-    sudo apt update
-    sudo apt install build-essential libssl-dev libsqlite3-dev
-    sudo apt install mousepad
-    
-    sudo apt install gcc
+Tracks important activities such as:
 
+- Registration
+- Search
+- Update
+- Delete
+- QR generation
 
-### Compilation & Execution
+### 5. QR Module
 
-    mousepad national_id_system.c
-    gcc national_id_system.c -o national_id_system -lcrypto -lsqlite3
-
-### Run the system
-    ./national_id_system
----
-
-## 🔹 Frequently Asked Questions (FAQ)
-
-**Q1: Can I use this system for a real government NID database?**
-
-No, this project is designed for educational and research purposes. It lacks legal compliance and large-scale database integration.
-
-**Q2: How can I add new authentication features?**
-
-You can modify the authentication logic in the `authenticate_user()` function to add Multi-Factor Authentication (MFA).
-
-**Q3: How can I integrate this with a MySQL database?**
-
-Replace the current file-based storage with MySQL queries. You will need to link with the `libmysqlclient` library.
+Generates QR codes containing citizen verification data.
 
 ---
-
-## 📋 Future Enhancements
-
-- Implementing file-based storage or database integration.
-- Web or GUI-based interface for better usability.
-- Multi-level authentication with OTP verification.
-- More granular role permissions and logging improvements.
-
 ---
 
-## 📌 Developed by: Neural Scope
+# Data Flow Diagram (DFD)
 
-### Contributors:
-- **Arafat Rahman**
-- **Md. Meahadi Hasan**
-- **Md. Sohanur Rahman**
+## Level 0 DFD
+
+```
+                    ┌────────────────────────────────┐
+                    │                                │
+                    │         ADMIN USER             │
+                    │        (mdnaim/etc.)           │
+                    │                                │
+                    └───────┬────────────────▲───────┘
+                            │                │
+              Login Info    │                │  Login Result
+              Citizen Data  │                │  Citizen Info
+              NID Request   │                │  QR Code
+              CRUD Command  │                │  Audit Logs
+                            │                │  Error/Success
+                            ▼                │
+                ┌───────────────────────────────────┐
+                │                                   │
+                │            P0                     │
+                │   NATIONAL ID MANAGEMENT          │
+                │          SYSTEM                   │
+                │                                   │
+                └───┬──────────┬──────────┬─────────┘
+                    │          │          │
+          Read/Write│  Read/   │   Write  │
+          Citizen   │  Verify  │   Log    │
+                    ▼          ▼          ▼
+            ┌───────────┐ ┌─────────┐ ┌────────────┐
+            │    D1     │ │   D2    │ │    D3      │
+            │ CITIZENS  │ │  USERS  │ │ AUDIT_LOGS │
+            │    DB     │ │   DB    │ │    DB      │
+            └───────────┘ └─────────┘ └────────────┘
+
+                            │
+                            │ QR Code Output
+                            ▼
+                ┌───────────────────────────────┐
+                │   MOBILE / VERIFIER           │
+                │   (QR Scanner)                │
+                └───────────────────────────────┘
+```
 
 ---
 
-## 🔹 License
+## Level 1 DFD
 
-This project is licensed under the [MIT License](https://opensource.org/licenses/MIT).
+```text
+┌─────────────────┐                                       ┌──────────────────┐
+│   ADMIN USER    │                                       │ MOBILE/VERIFIER  │
+└────────┬────────┘                                       └────────▲─────────┘
+         │                                                         │
+         │ username,                                            QR Code
+         │ password                                              Image
+         ▼                                                         │
+┌─────────────────────┐    query user       ┌──────────────────┐   │
+│        P1           │────────────────────▶│       D2         │   │
+│  USER               │◀────────────────────│     USERS DB     │   │
+│  AUTHENTICATION     │  hash, salt         └──────────────────┘   │
+└────────┬────────────┘                                            │
+         │ login success/fail                                      │
+         ▼                                                         │
+┌─────────────────────────────────────────────────────────────┐    │
+│              ADMIN DASHBOARD (Session)                     │     │ 
+└──┬──────────┬──────────┬──────────┬──────────┬─────────────┘     │
+   │          │          │          │          │                   │
+   │ Register │ Update   │ Delete   │ Search   │ QR Request        │
+   │ Data     │ Data     │ NID      │ NID      │ (NID)             │
+   ▼          ▼          ▼          ▼          ▼                   │
+┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────────────┐     │
+│   P2   │ │   P2   │ │   P3   │ │   P4   │ │      P5        │─────┘
+│REGISTER│ │ UPDATE │ │ DELETE │ │ SEARCH │ │ QR GENERATION  │
+│CITIZEN │ │CITIZEN │ │CITIZEN │ │CITIZEN │ │ & VERIFICATION │
+└───┬────┘ └───┬────┘ └───┬────┘ └───┬────┘ └───────┬────────┘
+    │INSERT    │UPDATE    │DELETE    │SELECT        │SELECT
+    ▼          ▼          ▼          ▼              ▼
+┌────────────────────────────────────────────────────────────┐
+│                           D1                               │
+│                     CITIZENS DB                            │
+│ (nid, name, dob, gender, address, father_name,             │
+│  mother_name, blood_group, is_active,                      │
+│  created_at, last_modified)                                │
+└────────────────────────────────────────────────────────────┘
+         ▲            ▲           ▲          ▲        ▲
+         │            │           │          │        │
+         │ citizen    │ updated   │ success  │ citizen│ citizen
+         │ saved      │ record    │ deleted  │ record │ record
+         │            │           │          │        │
+         ▼            ▼           ▼          ▼        ▼
+┌────────────────────────────────────────────────────────────┐
+│                           ADMIN                            │
+│      (Success/Error Messages, Citizen Details)             │
+└────────────────────────────────────────────────────────────┘
+
+   Each CRUD/QR process also sends log info ──────┐
+                                                  ▼
+                                       ┌──────────────────┐
+                                       │       P6         │
+                                       │ AUDIT LOGGING    │
+                                       │ (log_activity)   │
+                                       └────────┬─────────┘
+                                                │ INSERT
+                                                ▼
+                                       ┌──────────────────┐
+                                       │       D3         │
+                                       │  AUDIT_LOGS DB   │
+                                       │ (id, nid,        │
+                                       │  timestamp,      │
+                                       │  activity_type)  │
+                                       └──────────────────┘
+                                                │
+                                                │ View Logs
+                                                ▼
+                                       ┌──────────────────┐
+                                       │       P7         │
+                                       │  VIEW AUDIT      │
+                                       │     LOGS         │
+                                       └────────┬─────────┘
+                                                │
+                                                ▼
+                                             ADMIN
+```
+
+---
+---
+
+## Database Tables
+
+### citizens
+
+Stores citizen information:
+
+- NID
+- Name
+- DOB
+- Gender
+- Address
+- Parents Information
+- Blood Group
+- Status
+
+### users
+
+Stores admin login information securely.
+
+### audit_logs
+
+Stores system activity history.
 
 ---
 
-## 🔹 Contribution
+## Installation Requirements
 
-Feel free to contribute by submitting issues or pull requests. Let’s build a **secure** and **efficient** NID system together! 🚀
+Before running the project, install the following dependencies:
+
+### Ubuntu / Linux Mint
+
+```bash
+sudo apt update
+
+sudo apt install gcc gtk+-3.0 libgtk-3-dev sqlite3 libsqlite3-dev libssl-dev libqrencode-dev pkg-config
+```
+
+---
+
+## Compile Command
+
+```bash
+gcc nid_system.c -o nid_system $(pkg-config --cflags --libs gtk+-3.0) -lsqlite3 -lssl -lcrypto -lqrencode
+```
+
+---
+
+## Run the Project
+
+### Option 1: Using Launcher Script (Recommended)
+
+```bash
+./run.sh
+```
+
+The launcher script automatically handles environment setup.
+
+### Option 2: Manual Execution
+
+```bash
+env -u GTK_PATH -u GTK_EXE_PREFIX -u GTK_MODULES -u GTK_IM_MODULE_FILE ./nid_system
+```
+
+**Note:** The first method is simpler and recommended for regular use.
+
+---
+
+## Default Admin Credentials
+
+```text
+Username: mdnaim
+Password: mdnaim2004@
+```
+
+---
+
+## GUI Preview
+
+The system includes:
+
+- Professional login interface
+- Admin dashboard
+- Citizen management forms
+- Search window
+- QR generation window
+- Audit log viewer
+
+---
+
+## Security Highlights
+
+- Secure Password Storage
+- Salted Hash Authentication
+- Database Protection
+- Audit Logging
+- Verification System
+
+---
+
+## Future Improvements
+
+- Face recognition integration
+- Fingerprint authentication
+- Cloud database support
+- Multi-admin system
+- Online verification API
+- Smart card integration
+
+---
+
+## Project Objectives
+
+The goal of this project is to develop a secure and user-friendly digital identity management system that demonstrates:
+
+- Secure data handling
+- Database integration
+- GUI application development
+- Encryption techniques
+- Real-world government system simulation
+
+---
+
+## Author
+
+**Md Naim**  
+CSE Undergraduate Student  
+Bangladesh
+
+GitHub: `mdnaim2004`
+
+---
+
+## License
+
+This project is developed for educational and academic purposes.
+
+---
+
+## Project Status
+
+Completed with:
+
+- Secure authentication
+- Full CRUD operations
+- QR generation
+- GTK GUI
+- Database integration
+- Security features
+
+---
+
+## Cross-platform build & run
+
+This project is primarily developed and tested on Linux. To help run it on other platforms (macOS, Windows), use the provided helpers:
+
+- Unix-like (Linux / macOS):
+
+```bash
+./run.sh        # launcher: will try to build then run (prefers C helper if present)
+gcc build_and_run.c -o build_and_run   # compile the C-only helper
+./build_and_run                       # build_and_run will compile nid_system and run it
+```
+
+- Windows (MSYS2 / MinGW):
+
+```bat
+run.bat         # attempts to build with gcc and run nid_system.exe
+gcc build_and_run.c -o build_and_run.exe
+build_and_run.exe
+```
+
+Notes:
+
+- On macOS you may need to install GTK3 via Homebrew (`brew install gtk+3 pkg-config openssl sqlite qrencode`) and ensure `pkg-config` is on your `PATH`.
+- On Windows we recommend MSYS2: install `mingw-w64-x86_64-toolchain`, `mingw-w64-x86_64-gtk3`, `mingw-w64-x86_64-openssl`, `mingw-w64-x86_64-sqlite3`, `mingw-w64-x86_64-libqrencode` and run from the MinGW shell.
+- If build fails, review the dependency section earlier in this README for package names and installation commands.
