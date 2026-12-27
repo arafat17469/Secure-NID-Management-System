@@ -1,6 +1,6 @@
 # Secure NID Management System
 
-Maintained by [Arafat Rahman](https://github.com/arafat17469) ? [Contributing and tests](../CONTRIBUTING.md) ? [Changelog](../CHANGELOG.md)
+Maintained by [Arafat Rahman](https://github.com/arafat17469) | [Contributing and tests](../CONTRIBUTING.md) | [Changelog](../CHANGELOG.md)
 
 A GTK 3 classroom demo for registering, searching and updating synthetic records in SQLite.
 
@@ -18,7 +18,7 @@ From the MSYS2 UCRT64 shell install the build tools and development libraries.
 pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,gtk3,sqlite,openssl,qrencode,pkgconf}
 ~~~
 
-In PowerShell run **.\run.bat --check** from the repository. This compiles the GTK application and the launcher, then runs the date checks without opening a database. Use **bash run.sh --check** on Linux. The package manager calls the QR package qrencode while pkg-config uses libqrencode.
+In PowerShell run **.\run.bat --check** from the repository. This compiles the GTK application, then runs the date checks without opening a database. Use **bash run.sh --check** on Linux. The package manager calls the QR package qrencode while pkg-config uses libqrencode.
 
 If MSYS2 is installed elsewhere, set MSYS2_ROOT for run.bat and update the Win32 paths in .vscode/c_cpp_properties.json. Use **C/C++: Log Diagnostics** to verify the selected compiler and include directories. Reload the VS Code window if the extension was running before GCC was installed.
 
@@ -45,132 +45,14 @@ Register fictional citizens, look up an ID, edit or deactivate records, and insp
 
 [MIT](../LICENSE-MIT) applies only to the new standalone date validator and its tests. The original author described the application as educational and academic. This edition grants no additional rights to the original application, diagrams, or slides.
 
-## Level 0 DFD
+## Original project materials
 
-```
-                    ┌────────────────────────────────┐
-                    │                                │
-                    │         ADMIN USER             │
-                    │        (mdnaim/etc.)           │
-                    │                                │
-                    └───────┬────────────────▲───────┘
-                            │                │
-              Login Info    │                │  Login Result
-              Citizen Data  │                │  Citizen Info
-              NID Request   │                │  QR Code
-              CRUD Command  │                │  Audit Logs
-                            │                │  Error/Success
-                            ▼                │
-                ┌───────────────────────────────────┐
-                │                                   │
-                │            P0                     │
-                │   NATIONAL ID MANAGEMENT          │
-                │          SYSTEM                   │
-                │                                   │
-                └───┬──────────┬──────────┬─────────┘
-                    │          │          │
-          Read/Write│  Read/   │   Write  │
-          Citizen   │  Verify  │   Log    │
-                    ▼          ▼          ▼
-            ┌───────────┐ ┌─────────┐ ┌────────────┐
-            │    D1     │ │   D2    │ │    D3      │
-            │ CITIZENS  │ │  USERS  │ │ AUDIT_LOGS │
-            │    DB     │ │   DB    │ │    DB      │
-            └───────────┘ └─────────┘ └────────────┘
+- [System context](legacy/01-Desktop-System-Context.pdf)
+- [Process flow](legacy/02-Desktop-Process-Flow.pdf)
+- [Combined data flow diagrams](legacy/03-Desktop-Data-Flow-Collection.pdf)
+- [Classroom presentation](legacy/Classic-Registry-Presentation.pptx)
 
-                            │
-                            │ QR Code Output
-                            ▼
-                ┌───────────────────────────────┐
-                │   MOBILE / VERIFIER           │
-                │   (QR Scanner)                │
-                └───────────────────────────────┘
-```
-
----
-
-## Level 1 DFD
-
-```text
-┌─────────────────┐                                       ┌──────────────────┐
-│   ADMIN USER    │                                       │ MOBILE/VERIFIER  │
-└────────┬────────┘                                       └────────▲─────────┘
-         │                                                         │
-         │ username,                                            QR Code
-         │ password                                              Image
-         ▼                                                         │
-┌─────────────────────┐    query user       ┌──────────────────┐   │
-│        P1           │────────────────────▶│       D2         │   │
-│  USER               │◀────────────────────│     USERS DB     │   │
-│  AUTHENTICATION     │  hash, salt         └──────────────────┘   │
-└────────┬────────────┘                                            │
-         │ login success/fail                                      │
-         ▼                                                         │
-┌─────────────────────────────────────────────────────────────┐    │
-│              ADMIN DASHBOARD (Session)                     │     │
-└──┬──────────┬──────────┬──────────┬──────────┬─────────────┘     │
-   │          │          │          │          │                   │
-   │ Register │ Update   │ Delete   │ Search   │ QR Request        │
-   │ Data     │ Data     │ NID      │ NID      │ (NID)             │
-   ▼          ▼          ▼          ▼          ▼                   │
-┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────────────┐     │
-│   P2   │ │   P2   │ │   P3   │ │   P4   │ │      P5        │─────┘
-│REGISTER│ │ UPDATE │ │ DELETE │ │ SEARCH │ │ QR GENERATION  │
-│CITIZEN │ │CITIZEN │ │CITIZEN │ │CITIZEN │ │ & VERIFICATION │
-└───┬────┘ └───┬────┘ └───┬────┘ └───┬────┘ └───────┬────────┘
-    │INSERT    │UPDATE    │DELETE    │SELECT        │SELECT
-    ▼          ▼          ▼          ▼              ▼
-┌────────────────────────────────────────────────────────────┐
-│                           D1                               │
-│                     CITIZENS DB                            │
-│ (nid, name, dob, gender, address, father_name,             │
-│  mother_name, blood_group, is_active,                      │
-│  created_at, last_modified)                                │
-└────────────────────────────────────────────────────────────┘
-         ▲            ▲           ▲          ▲        ▲
-         │            │           │          │        │
-         │ citizen    │ updated   │ success  │ citizen│ citizen
-         │ saved      │ record    │ deleted  │ record │ record
-         │            │           │          │        │
-         ▼            ▼           ▼          ▼        ▼
-┌────────────────────────────────────────────────────────────┐
-│                           ADMIN                            │
-│      (Success/Error Messages, Citizen Details)             │
-└────────────────────────────────────────────────────────────┘
-
-   Each CRUD/QR process also sends log info ──────┐
-                                                  ▼
-                                       ┌──────────────────┐
-                                       │       P6         │
-                                       │ AUDIT LOGGING    │
-                                       │ (log_activity)   │
-                                       └────────┬─────────┘
-                                                │ INSERT
-                                                ▼
-                                       ┌──────────────────┐
-                                       │       D3         │
-                                       │  AUDIT_LOGS DB   │
-                                       │ (id, nid,        │
-                                       │  timestamp,      │
-                                       │  activity_type)  │
-                                       └──────────────────┘
-                                                │
-                                                │ View Logs
-                                                ▼
-                                       ┌──────────────────┐
-                                       │       P7         │
-                                       │  VIEW AUDIT      │
-                                       │     LOGS         │
-                                       └────────┬─────────┘
-                                                │
-                                                ▼
-                                             ADMIN
-```
-
----
----
-
-## Database Tables
+## Database tables
 
 ### citizens
 
@@ -192,5 +74,3 @@ Stores admin password hashes and account metadata.
 ### audit_logs
 
 Stores system activity history.
-
----
