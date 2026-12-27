@@ -8,6 +8,20 @@ A GTK 3 classroom demo for registering, searching and updating synthetic records
 
 > Use fictional data only. The legacy record format uses a fixed IV and lacks authenticated encryption. Historical commits contain a database and embedded credentials. Treat those credentials as public. Never import the bundled database.
 
+## Windows C development in VS Code
+
+Open the repository root with the Microsoft C/C++ extension. The Win32 configuration targets MSYS2 UCRT64 in C:/msys64. The Python and Node dependencies for Nexus do not provide GTK or the C standard headers.
+
+From the MSYS2 UCRT64 shell install the build tools and development libraries.
+
+~~~bash
+pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,gtk3,sqlite,openssl,qrencode,pkgconf}
+~~~
+
+In PowerShell run **.\run.bat --check** from the repository. This compiles the GTK application and the launcher, then runs the date checks without opening a database. Use **bash run.sh --check** on Linux. The package manager calls the QR package qrencode while pkg-config uses libqrencode.
+
+If MSYS2 is installed elsewhere, set MSYS2_ROOT for run.bat and update the Win32 paths in .vscode/c_cpp_properties.json. Use **C/C++: Log Diagnostics** to verify the selected compiler and include directories. Reload the VS Code window if the extension was running before GCC was installed.
+
 ## Start a fresh demo
 
 On Ubuntu install the build dependencies and start from the repository root.

@@ -9,9 +9,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libsqlite3-dev libssl-dev libqrencode-dev
-      - run: cc -std=c11 -Wall -Wextra -Werror test_dob.c -o test_dob
-      - run: ./test_dob
-      - run: cc nid_system.c -o nid_system $(pkg-config --cflags --libs gtk+-3.0 sqlite3 openssl libqrencode)
+      - run: bash run.sh --check
+  windows-gtk:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-gtk3
+            mingw-w64-ucrt-x86_64-sqlite
+            mingw-w64-ucrt-x86_64-openssl
+            mingw-w64-ucrt-x86_64-qrencode
+            mingw-w64-ucrt-x86_64-pkgconf
+      - shell: msys2 {0}
+        run: bash run.sh --check
   registry:
     runs-on: windows-latest
     timeout-minutes: 15

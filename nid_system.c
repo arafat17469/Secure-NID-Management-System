@@ -358,7 +358,7 @@ void show_message(GtkWidget *parent, const char *title, const char *message, Gtk
 
 void encrypt_text(const char *plain, char *encrypted_hex) {
     unsigned char key[32];
-    unsigned char iv[16] = "1234567890123456";
+    const unsigned char iv[] = "1234567890123456";
     unsigned char encrypted[512];
     int len, encrypted_len;
 
@@ -383,7 +383,7 @@ void encrypt_text(const char *plain, char *encrypted_hex) {
 
 void decrypt_text(const char *encrypted_hex, char *plain, size_t capacity) {
     unsigned char key[32];
-    unsigned char iv[16] = "1234567890123456";
+    const unsigned char iv[] = "1234567890123456";
     unsigned char encrypted[512];
     unsigned char decrypted[512 + EVP_MAX_BLOCK_LENGTH];
     int len = 0, tail = 0;
@@ -409,7 +409,7 @@ void decrypt_text(const char *encrypted_hex, char *plain, size_t capacity) {
 }
 
 // LOGIN WINDOW 
-static void on_login_clicked(GtkWidget *widget, gpointer data) {
+static void on_login_clicked(GtkWidget *widget G_GNUC_UNUSED, gpointer data) {
     GtkWidget **entries = (GtkWidget **)data;
     const char *username = gtk_entry_get_text(GTK_ENTRY(entries[0]));
     const char *password = gtk_entry_get_text(GTK_ENTRY(entries[1]));
@@ -422,7 +422,7 @@ static void on_login_clicked(GtkWidget *widget, gpointer data) {
     }
 }
 
-static void on_exit_clicked(GtkWidget *widget, gpointer data) {
+static void on_exit_clicked(GtkWidget *widget G_GNUC_UNUSED, gpointer data G_GNUC_UNUSED) {
     gtk_main_quit();
 }
 
@@ -505,7 +505,7 @@ GtkWidget* create_login_window() {
 }
 
 //   DASHBOARD WINDOW  
-static void on_logout_clicked(GtkWidget *widget, gpointer data) {
+static void on_logout_clicked(GtkWidget *widget G_GNUC_UNUSED, gpointer data G_GNUC_UNUSED) {
     gtk_widget_hide(dashboard_window);
     gtk_widget_show_all(login_window);
 }
@@ -645,11 +645,12 @@ static void on_register_save(GtkWidget *widget, gpointer data) {
 
 }
 
-    static void on_register_clicked(GtkWidget *widget, gpointer data) {
-        GtkWidget *dialog = gtk_dialog_new_with_buttons("Register New Citizen",
-                                                        GTK_WINDOW(data),
-                                                        GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
-                                                        NULL);
+    static void on_register_clicked(GtkWidget *widget G_GNUC_UNUSED, gpointer data) {
+        GtkWidget *dialog = gtk_dialog_new();
+        gtk_window_set_title(GTK_WINDOW(dialog), "Register New Citizen");
+        gtk_window_set_transient_for(GTK_WINDOW(dialog), GTK_WINDOW(data));
+        gtk_window_set_modal(GTK_WINDOW(dialog), TRUE);
+        gtk_window_set_destroy_with_parent(GTK_WINDOW(dialog), TRUE);
         gtk_window_set_default_size(GTK_WINDOW(dialog), 450, 500);
         
         GtkWidget *content = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
@@ -700,7 +701,7 @@ static void on_register_save(GtkWidget *widget, gpointer data) {
     }
 
     //   VIEW CITIZENS  
-    static void on_view_clicked(GtkWidget *widget, gpointer data) {
+    static void on_view_clicked(GtkWidget *widget G_GNUC_UNUSED, gpointer data) {
         GtkWidget *dialog = gtk_dialog_new_with_buttons("All Registered Citizens",
                                                         GTK_WINDOW(data),
                                                         GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
@@ -806,7 +807,7 @@ static void on_search_execute(GtkWidget *widget, gpointer data) {
 
             c.is_active = sqlite3_column_int(stmt, 8);
             
-            char msg[512];
+            char msg[sizeof(Citizen) + 128];
 
             snprintf(msg, sizeof(msg), 
                 "NID: %s\nName: %s\nDOB: %s\nGender: %s\nAddress: %s\nFather: %s\nMother: %s\nBlood: %s\nStatus: %s",
@@ -831,7 +832,7 @@ static void on_search_execute(GtkWidget *widget, gpointer data) {
     }
 }
 
-static void on_search_clicked(GtkWidget *widget, gpointer data) {
+static void on_search_clicked(GtkWidget *widget G_GNUC_UNUSED, gpointer data) {
     GtkWidget *dialog = gtk_dialog_new_with_buttons("Search Citizen",
                                                     GTK_WINDOW(data),
                                                     GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
@@ -872,7 +873,7 @@ typedef struct {
     int found;
 } UpdateWidgets;
 
-static void on_update_fetch(GtkWidget *widget, gpointer data) {
+static void on_update_fetch(GtkWidget *widget G_GNUC_UNUSED, gpointer data) {
     UpdateWidgets *uw = (UpdateWidgets *)data;
     const char *nid = gtk_entry_get_text(GTK_ENTRY(uw->entries[0]));
     
@@ -937,7 +938,7 @@ static void on_update_fetch(GtkWidget *widget, gpointer data) {
         sqlite3_finalize(stmt);
     }
 }
-static void on_update_save(GtkWidget *widget, gpointer data) {
+static void on_update_save(GtkWidget *widget G_GNUC_UNUSED, gpointer data) {
     UpdateWidgets *uw = (UpdateWidgets *)data;
     
     if(!uw->found) {
@@ -971,7 +972,7 @@ static void on_update_save(GtkWidget *widget, gpointer data) {
     }
 }
 
-static void on_update_clicked(GtkWidget *widget, gpointer data) {
+static void on_update_clicked(GtkWidget *widget G_GNUC_UNUSED, gpointer data) {
     GtkWidget *dialog = gtk_dialog_new_with_buttons("Update Citizen",
                                                     GTK_WINDOW(data),
                                                     GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
@@ -1044,7 +1045,7 @@ static void on_update_clicked(GtkWidget *widget, gpointer data) {
 }
 
 //   DELETE CITIZEN  
-static void on_delete_confirm(GtkWidget *widget, gpointer data) {
+static void on_delete_confirm(GtkWidget *widget G_GNUC_UNUSED, gpointer data) {
     GtkWidget **widgets = (GtkWidget **)data;
     const char *nid = gtk_entry_get_text(GTK_ENTRY(widgets[0]));
     GtkWidget *dialog = widgets[1];
@@ -1073,7 +1074,7 @@ static void on_delete_confirm(GtkWidget *widget, gpointer data) {
     }
 }
 
-static void on_delete_clicked(GtkWidget *widget, gpointer data) {
+static void on_delete_clicked(GtkWidget *widget G_GNUC_UNUSED, gpointer data) {
     GtkWidget *dialog = gtk_dialog_new_with_buttons("Delete Citizen",
                                                     GTK_WINDOW(data),
                                                     GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
@@ -1107,7 +1108,7 @@ static void on_delete_clicked(GtkWidget *widget, gpointer data) {
 }
 
 //   AUDIT LOGS  
-static void on_audit_clicked(GtkWidget *widget, gpointer data) {
+static void on_audit_clicked(GtkWidget *widget G_GNUC_UNUSED, gpointer data) {
     GtkWidget *dialog = gtk_dialog_new_with_buttons("Audit Logs",
                                                     GTK_WINDOW(data),
                                                     GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
@@ -1156,7 +1157,7 @@ static void on_audit_clicked(GtkWidget *widget, gpointer data) {
     gtk_widget_destroy(dialog);
 }
 //   NID APPLICATION GUIDE
-static void on_nid_guide_clicked(GtkWidget *widget, gpointer data) {
+static void on_nid_guide_clicked(GtkWidget *widget G_GNUC_UNUSED, gpointer data) {
     GtkWidget *dialog = gtk_dialog_new_with_buttons("নতুন NID আবেদন নির্দেশিকা",
                                                     GTK_WINDOW(data),
                                                     GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
@@ -1221,7 +1222,7 @@ static void on_nid_guide_clicked(GtkWidget *widget, gpointer data) {
 
 
 //   QR VERIFICATION SYSTEM
-static void on_qr_generate_clicked(GtkWidget *widget, gpointer data) {
+static void on_qr_generate_clicked(GtkWidget *widget G_GNUC_UNUSED, gpointer data) {
     GtkWidget **widgets = (GtkWidget **)data;
     GtkWidget *entry = widgets[0];
     GtkWidget *dialog = widgets[1];
@@ -1253,9 +1254,7 @@ static void on_qr_generate_clicked(GtkWidget *widget, gpointer data) {
         decrypt_text((const char*)sqlite3_column_text(stmt, 4), blood, sizeof blood);
         int active = sqlite3_column_int(stmt, 5);
 
-        char qr_text[512];
-
-        snprintf(qr_text, sizeof(qr_text),
+        gchar *qr_text = g_strdup_printf(
                  "National ID Verification\n"
                  "NID: %s\n"
                  "Name: %s\n"
@@ -1268,6 +1267,7 @@ static void on_qr_generate_clicked(GtkWidget *widget, gpointer data) {
                  active ? "Active" : "Inactive");
 
         QRcode *qr = QRcode_encodeString(qr_text, 0, QR_ECLEVEL_Q, QR_MODE_8, 1);
+        g_free(qr_text);
 
         if(qr == NULL) {
             show_message(dialog, "Error", "Failed to generate QR code!", GTK_MESSAGE_ERROR);
@@ -1329,7 +1329,7 @@ static void on_qr_generate_clicked(GtkWidget *widget, gpointer data) {
 }
 
 
-static void on_qr_verify_clicked(GtkWidget *widget, gpointer data) {
+static void on_qr_verify_clicked(GtkWidget *widget G_GNUC_UNUSED, gpointer data) {
     GtkWidget *dialog = gtk_dialog_new_with_buttons("QR Verification",
                                                     GTK_WINDOW(data),
                                                     GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
@@ -1404,9 +1404,7 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "Failed to initialize database!\n");
         return 1;
     }
-    
-    OpenSSL_add_all_algorithms();
-    
+
     // Check/create admin
     if (!matches_demo_key()) {
         fprintf(stderr, "Check NID_DATA_KEY and database permissions.\n");
@@ -1457,6 +1455,5 @@ int main(int argc, char *argv[]) {
     gtk_main();
     
     sqlite3_close(db);
-    EVP_cleanup();
     return 0;
 }

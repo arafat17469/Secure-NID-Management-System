@@ -1,0 +1,47 @@
+{
+  "version": 4,
+  "configurations": [
+    {
+      "name": "Win32",
+      "compilerPath": "C:/msys64/ucrt64/bin/gcc.exe",
+      "intelliSenseMode": "windows-gcc-x64",
+      "cStandard": "gnu11",
+      "includePath": [
+        "${workspaceFolder}",
+        "C:/msys64/ucrt64/include/gtk-3.0",
+        "C:/msys64/ucrt64/include/glib-2.0",
+        "C:/msys64/ucrt64/lib/glib-2.0/include",
+        "C:/msys64/ucrt64/include/atk-1.0",
+        "C:/msys64/ucrt64/include/cairo",
+        "C:/msys64/ucrt64/include/pango-1.0",
+        "C:/msys64/ucrt64/include/gdk-pixbuf-2.0",
+        "C:/msys64/ucrt64/include/harfbuzz",
+        "C:/msys64/ucrt64/include/freetype2",
+        "C:/msys64/ucrt64/include/pixman-1",
+        "C:/msys64/ucrt64/include/libpng16",
+        "C:/msys64/ucrt64/include/webp",
+        "C:/msys64/ucrt64/include/fribidi"
+      ],
+      "defines": [
+        "LIBDEFLATE_DLL"
+      ]
+    },
+    {
+      "name": "Linux",
+      "compilerPath": "/usr/bin/gcc",
+      "cStandard": "gnu11",
+      "includePath": [
+        "${workspaceFolder}",
+        "/usr/include/gtk-3.0",
+        "/usr/include/glib-2.0",
+        "/usr/lib/*/glib-2.0/include",
+        "/usr/include/atk-1.0",
+        "/usr/include/cairo",
+        "/usr/include/pango-1.0",
+        "/usr/include/gdk-pixbuf-2.0",
+        "/usr/include/harfbuzz",
+        "/usr/include/freetype2"
+      ]
+    }
+  ]
+}
