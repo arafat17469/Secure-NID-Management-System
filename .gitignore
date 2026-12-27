@@ -1,0 +1,9 @@
+*.db
+*.db-*
+*.exe
+*.o
+nid_system
+build_and_run
+test_dob
+.env*
+*.pdb

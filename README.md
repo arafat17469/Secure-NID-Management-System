@@ -1,114 +1,35 @@
-```
-███████╗███████╗ ██████╗██╗   ██╗██████╗ ███████╗    ███╗   ██╗██╗██████╗ 
-██╔════╝██╔════╝██╔════╝██║   ██║██╔══██╗██╔════╝    ████╗  ██║██║██╔══██╗
-███████╗█████╗  ██║     ██║   ██║██████╔╝█████╗      ██╔██╗ ██║██║██║  ██║
-╚════██║██╔══╝  ██║     ██║   ██║██╔══██╗██╔══╝      ██║╚██╗██║██║██║  ██║
-███████║███████╗╚██████╗╚██████╔╝██║  ██║███████╗    ██║ ╚████║██║██████╔╝
-╚══════╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝    ╚═╝  ╚═══╝╚═╝╚═════╝ 
+# Secure NID Management System
 
-███╗   ███╗ █████╗ ███╗   ██╗ █████╗  ██████╗ ███████╗███╗   ███╗███████╗███╗   ██╗████████╗
-████╗ ████║██╔══██╗████╗  ██║██╔══██╗██╔════╝ ██╔════╝████╗ ████║██╔════╝████╗  ██║╚══██╔══╝
-██╔████╔██║███████║██╔██╗ ██║███████║██║  ███╗█████╗  ██╔████╔██║█████╗  ██╔██╗ ██║   ██║   
-██║╚██╔╝██║██╔══██║██║╚██╗██║██╔══██║██║   ██║██╔══╝  ██║╚██╔╝██║██╔══╝  ██║╚██╗██║   ██║   
-██║ ╚═╝ ██║██║  ██║██║ ╚████║██║  ██║╚██████╔╝███████╗██║ ╚═╝ ██║███████╗██║ ╚████║   ██║   
-╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝     ╚═╝╚══════╝╚═╝  ╚═══╝   ╚═╝
-```
+Maintained by [Arafat Rahman](https://github.com/arafat17469) ? [Contributing and tests](CONTRIBUTING.md) ? [Changelog](CHANGELOG.md)
 
-A desktop **National ID (NID) Management System** built with **C**, **GTK+3**, **SQLite**, **OpenSSL**, and **libqrencode**.
+A GTK 3 classroom demo for registering, searching and updating synthetic records in SQLite.
 
-The application provides a GUI-based workflow for secure admin login, citizen record management, audit logging, and QR code generation.
+**Original author** [Md Naim](https://github.com/mdnaim2004)
 
----
+> Use fictional data only. The legacy record format uses a fixed IV and lacks authenticated encryption. Historical commits contain a database and embedded credentials. Treat those credentials as public. Never import the bundled database.
 
-## Features
+## Start a fresh demo
 
-### Core Features
+On Ubuntu install the build dependencies and start from the repository root.
 
-- Secure admin login
-- Citizen registration
-- View all registered citizens
-- Search citizen records by NID
-- Update citizen information
-- Delete citizen records
-- Audit log tracking
-- SQLite database integration
-- Graphical user interface using GTK+3
+~~~bash
+sudo apt install build-essential pkg-config libgtk-3-dev libsqlite3-dev libssl-dev libqrencode-dev
+read -rsp "Persistent random data key (32+ bytes): " NID_DATA_KEY; echo
+read -rsp "Initial admin password (12+ bytes): " NID_ADMIN_PASSWORD; echo
+export NID_DATA_KEY NID_ADMIN_PASSWORD
+bash run.sh
+unset NID_ADMIN_PASSWORD
+~~~
 
----
+Sign in as **mdnaim** with the password you chose. Keep the same randomly generated data key in a password manager for every launch. The first launch binds the new nid_demo.db to that key. Later launches only need NID_DATA_KEY. Existing national_id.db files are left untouched. On Windows use MSYS2 MinGW with equivalent packages and Bash.
 
-## Advanced Features
+## Record management
 
-### Security System
+Register fictional citizens, look up an ID, edit or deactivate records, and inspect the audit log. Dates must be real calendar dates in DD-MM-YYYY. Both forms preserve the original 1900?2007 course constraint.
 
-- Password hashing using OpenSSL
-- PBKDF2 + SHA256 key derivation
-- Random salt generation
-- Secure authentication system
+## License scope
 
-### QR Verification System
-
-- Generate QR codes for citizen records
-- QR-based verification data output
-
-### NID Application Guide
-
-- NID application guide window
-- Required documents information
-- Eligibility guidelines
-- Citizen support information
-
----
-
-## Technologies Used
-
-| Technology | Purpose |
-|---|---|
-| C Programming | Core Development |
-| GTK+3 | GUI Development |
-| SQLite3 | Database Management |
-| OpenSSL | Security & Encryption |
-| libqrencode | QR Code Generation |
-
----
-
-## System Modules
-
-### 1. Authentication Module
-
-Provides secure admin login functionality using encrypted password verification.
-
-### 2. Citizen Management Module
-
-Handles:
-
-- Registration
-- Searching
-- Updating
-- Deleting
-- Viewing citizen records
-
-### 3. Database Module
-
-Stores all citizen information securely using SQLite database.
-
-### 4. Audit Log Module
-
-Tracks important activities such as:
-
-- Registration
-- Search
-- Update
-- Delete
-- QR generation
-
-### 5. QR Module
-
-Generates QR codes containing citizen verification data.
-
----
----
-
-# Data Flow Diagram (DFD)
+[MIT](LICENSE-MIT) applies only to the new standalone date validator and its tests. The original author described the application as educational and academic. This edition grants no additional rights to the original application, diagrams, or slides.
 
 ## Level 0 DFD
 
@@ -252,162 +173,10 @@ Stores citizen information:
 
 ### users
 
-Stores admin login information securely.
+Stores admin password hashes and account metadata.
 
 ### audit_logs
 
 Stores system activity history.
 
 ---
-
-## Installation Requirements
-
-Before running the project, install the following dependencies:
-
-### Ubuntu / Linux Mint
-
-```bash
-sudo apt update
-
-sudo apt install gcc gtk+-3.0 libgtk-3-dev sqlite3 libsqlite3-dev libssl-dev libqrencode-dev pkg-config
-```
-
----
-
-## Compile Command
-
-```bash
-gcc nid_system.c -o nid_system $(pkg-config --cflags --libs gtk+-3.0) -lsqlite3 -lssl -lcrypto -lqrencode
-```
-
----
-
-## Run the Project
-
-### Option 1: Using Launcher Script (Recommended)
-
-```bash
-./run.sh
-```
-
-The launcher script automatically handles environment setup.
-
-### Option 2: Manual Execution
-
-```bash
-env -u GTK_PATH -u GTK_EXE_PREFIX -u GTK_MODULES -u GTK_IM_MODULE_FILE ./nid_system
-```
-
-**Note:** The first method is simpler and recommended for regular use.
-
----
-
-## Default Admin Credentials
-
-```text
-Username: mdnaim
-Password: mdnaim2004@
-```
-
----
-
-## GUI Preview
-
-The system includes:
-
-- Professional login interface
-- Admin dashboard
-- Citizen management forms
-- Search window
-- QR generation window
-- Audit log viewer
-
----
-
-## Security Highlights
-
-- Secure Password Storage
-- Salted Hash Authentication
-- Database Protection
-- Audit Logging
-- Verification System
-
----
-
-## Future Improvements
-
-- Face recognition integration
-- Fingerprint authentication
-- Cloud database support
-- Multi-admin system
-- Online verification API
-- Smart card integration
-
----
-
-## Project Objectives
-
-The goal of this project is to develop a secure and user-friendly digital identity management system that demonstrates:
-
-- Secure data handling
-- Database integration
-- GUI application development
-- Encryption techniques
-- Real-world government system simulation
-
----
-
-## Author
-
-**Md Naim**  
-CSE Undergraduate Student  
-Bangladesh
-
-GitHub: `mdnaim2004`
-
----
-
-## License
-
-This project is developed for educational and academic purposes.
-
----
-
-## Project Status
-
-Completed with:
-
-- Secure authentication
-- Full CRUD operations
-- QR generation
-- GTK GUI
-- Database integration
-- Security features
-
----
-
-## Cross-platform build & run
-
-This project is primarily developed and tested on Linux. To help run it on other platforms (macOS, Windows), use the provided helpers:
-
-- Unix-like (Linux / macOS):
-
-```bash
-./run.sh        # launcher: will try to build then run (prefers C helper if present)
-gcc build_and_run.c -o build_and_run   # compile the C-only helper
-./build_and_run                       # build_and_run will compile nid_system and run it
-```
-
-- Windows (MSYS2 / MinGW):
-
-```bat
-run.bat         # attempts to build with gcc and run nid_system.exe
-gcc build_and_run.c -o build_and_run.exe
-build_and_run.exe
-```
-
-Notes:
-
-- On macOS you may need to install GTK3 via Homebrew (`brew install gtk+3 pkg-config openssl sqlite qrencode`) and ensure `pkg-config` is on your `PATH`.
-- On Windows we recommend MSYS2: install `mingw-w64-x86_64-toolchain`, `mingw-w64-x86_64-gtk3`, `mingw-w64-x86_64-openssl`, `mingw-w64-x86_64-sqlite3`, `mingw-w64-x86_64-libqrencode` and run from the MinGW shell.
-- If build fails, review the dependency section earlier in this README for package names and installation commands.

@@ -9,7 +9,8 @@
 #include <gtk/gtk.h>
 #include <qrencode.h>
 
-#define ENC_KEY "MdNaimNIDSystem2026SecureKey!!"
+#include "dob.h"
+static const char *ENC_KEY;
 
 #define MAX_NAME 100
 #define MAX_ADDRESS 200
@@ -19,7 +20,7 @@
 typedef enum { ADMIN } Role;
 
 sqlite3 *db;
-char *DB_NAME = "national_id.db";
+char *DB_NAME = "nid_demo.db";
 
 //   DATA MODELS  
 typedef struct {
@@ -100,14 +101,6 @@ int init_db() {
 }
 
 //   UTILITY FUNCTIONS  
-int validate_date(const char *date) {
-    int day, month, year;
-    return (sscanf(date, "%d-%d-%d", &day, &month, &year) == 3) && 
-           (year >= 1900 && year <= 2007) && 
-           (month >= 1 && month <= 12) && 
-           (day >= 1 && day <= 31);
-}
-
 void generate_unique_nid(char *nid) {
     srand(time(NULL));
     snprintf(nid, 11, "%010d", rand() % 1000000000);
@@ -115,7 +108,7 @@ void generate_unique_nid(char *nid) {
 
 //   CRYPTO FUNCTIONS  
 void encrypt_text(const char *plain, char *encrypted_hex);
-void decrypt_text(const char *encrypted_hex, char *plain);
+void decrypt_text(const char *encrypted_hex, char *plain, size_t capacity);
 
 void generate_salt(unsigned char *salt) {
     if (!RAND_bytes(salt, SALT_LEN)) {
@@ -388,33 +381,31 @@ void encrypt_text(const char *plain, char *encrypted_hex) {
     encrypted_hex[encrypted_len * 2] = '\0';
 }
 
-void decrypt_text(const char *encrypted_hex, char *plain) {
+void decrypt_text(const char *encrypted_hex, char *plain, size_t capacity) {
     unsigned char key[32];
     unsigned char iv[16] = "1234567890123456";
     unsigned char encrypted[512];
-    unsigned char decrypted[512];
-    int encrypted_len = strlen(encrypted_hex) / 2;
-    int len, decrypted_len;
+    unsigned char decrypted[512 + EVP_MAX_BLOCK_LENGTH];
+    int len = 0, tail = 0;
+    plain[0] = '\0';
+    if (!encrypted_hex) return;
+    size_t size = strlen(encrypted_hex);
+    if (!size || size % 32 || size > 2 * sizeof encrypted ||
+        strspn(encrypted_hex, "0123456789abcdefABCDEF") != size) return;
+    for (size_t i = 0; i < size / 2; ++i)
+        if (sscanf(encrypted_hex + 2*i, "%2hhx", &encrypted[i]) != 1) return;
 
-    SHA256((unsigned char*)ENC_KEY, strlen(ENC_KEY), key);
-
-    for(int i = 0; i < encrypted_len; i++) {
-        sscanf(encrypted_hex + 2*i, "%2hhx", &encrypted[i]);
-    }
-
+    SHA256((const unsigned char*)ENC_KEY, strlen(ENC_KEY), key);
     EVP_CIPHER_CTX *ctx = EVP_CIPHER_CTX_new();
-    EVP_DecryptInit_ex(ctx, EVP_aes_256_cbc(), NULL, key, iv);
-
-    EVP_DecryptUpdate(ctx, decrypted, &len, encrypted, encrypted_len);
-    decrypted_len = len;
-
-    EVP_DecryptFinal_ex(ctx, decrypted + len, &len);
-    decrypted_len += len;
-
+    if (!ctx) return;
+    if (EVP_DecryptInit_ex(ctx, EVP_aes_256_cbc(), NULL, key, iv) &&
+        EVP_DecryptUpdate(ctx, decrypted, &len, encrypted, (int)(size / 2)) &&
+        EVP_DecryptFinal_ex(ctx, decrypted + len, &tail) &&
+        (size_t)(len + tail) < capacity) {
+        memcpy(plain, decrypted, len + tail);
+        plain[len + tail] = '\0';
+    }
     EVP_CIPHER_CTX_free(ctx);
-
-    decrypted[decrypted_len] = '\0';
-    strcpy(plain, (char*)decrypted);
 }
 
 // LOGIN WINDOW 
@@ -628,7 +619,7 @@ static void on_register_save(GtkWidget *widget, gpointer data) {
         return;
     }
     
-    if(!validate_date(citizen.dob)) {
+    if(!validate_date(gtk_entry_get_text(GTK_ENTRY(entries[1])))) {
         show_message(GTK_WIDGET(gtk_widget_get_toplevel(widget)), "Error", "Invalid DOB! Use DD-MM-YYYY format (1900-2007).", GTK_MESSAGE_ERROR);
         return;
     }
@@ -753,13 +744,13 @@ static void on_register_save(GtkWidget *widget, gpointer data) {
                 char dec_address[256], dec_father[256];
                 char dec_mother[256], dec_blood[256];
 
-                decrypt_text((const char*)sqlite3_column_text(stmt, 1), dec_name);
-                decrypt_text((const char*)sqlite3_column_text(stmt, 2), dec_dob);
-                decrypt_text((const char*)sqlite3_column_text(stmt, 3), dec_gender);
-                decrypt_text((const char*)sqlite3_column_text(stmt, 4), dec_address);
-                decrypt_text((const char*)sqlite3_column_text(stmt, 5), dec_father);
-                decrypt_text((const char*)sqlite3_column_text(stmt, 6), dec_mother);
-                decrypt_text((const char*)sqlite3_column_text(stmt, 7), dec_blood);
+                decrypt_text((const char*)sqlite3_column_text(stmt, 1), dec_name, sizeof dec_name);
+                decrypt_text((const char*)sqlite3_column_text(stmt, 2), dec_dob, sizeof dec_dob);
+                decrypt_text((const char*)sqlite3_column_text(stmt, 3), dec_gender, sizeof dec_gender);
+                decrypt_text((const char*)sqlite3_column_text(stmt, 4), dec_address, sizeof dec_address);
+                decrypt_text((const char*)sqlite3_column_text(stmt, 5), dec_father, sizeof dec_father);
+                decrypt_text((const char*)sqlite3_column_text(stmt, 6), dec_mother, sizeof dec_mother);
+                decrypt_text((const char*)sqlite3_column_text(stmt, 7), dec_blood, sizeof dec_blood);
                 
                 gtk_list_store_set(store, &iter,
                     0, sqlite3_column_text(stmt, 0),
@@ -805,13 +796,13 @@ static void on_search_execute(GtkWidget *widget, gpointer data) {
 
             strncpy(c.nid, (const char*)sqlite3_column_text(stmt, 0), 20);
 
-            decrypt_text((const char*)sqlite3_column_text(stmt, 1), c.name);
-            decrypt_text((const char*)sqlite3_column_text(stmt, 2), c.dob);
-            decrypt_text((const char*)sqlite3_column_text(stmt, 3), c.gender);
-            decrypt_text((const char*)sqlite3_column_text(stmt, 4), c.address);
-            decrypt_text((const char*)sqlite3_column_text(stmt, 5), c.father_name);
-            decrypt_text((const char*)sqlite3_column_text(stmt, 6), c.mother_name);
-            decrypt_text((const char*)sqlite3_column_text(stmt, 7), c.blood_group);
+            decrypt_text((const char*)sqlite3_column_text(stmt, 1), c.name, sizeof c.name);
+            decrypt_text((const char*)sqlite3_column_text(stmt, 2), c.dob, sizeof c.dob);
+            decrypt_text((const char*)sqlite3_column_text(stmt, 3), c.gender, sizeof c.gender);
+            decrypt_text((const char*)sqlite3_column_text(stmt, 4), c.address, sizeof c.address);
+            decrypt_text((const char*)sqlite3_column_text(stmt, 5), c.father_name, sizeof c.father_name);
+            decrypt_text((const char*)sqlite3_column_text(stmt, 6), c.mother_name, sizeof c.mother_name);
+            decrypt_text((const char*)sqlite3_column_text(stmt, 7), c.blood_group, sizeof c.blood_group);
 
             c.is_active = sqlite3_column_int(stmt, 8);
             
@@ -897,13 +888,13 @@ static void on_update_fetch(GtkWidget *widget, gpointer data) {
             char dec_address[256], dec_father[256];
             char dec_mother[256], dec_blood[256];
 
-            decrypt_text((const char*)sqlite3_column_text(stmt, 1), dec_name);
-            decrypt_text((const char*)sqlite3_column_text(stmt, 2), dec_dob);
-            decrypt_text((const char*)sqlite3_column_text(stmt, 3), dec_gender);
-            decrypt_text((const char*)sqlite3_column_text(stmt, 4), dec_address);
-            decrypt_text((const char*)sqlite3_column_text(stmt, 5), dec_father);
-            decrypt_text((const char*)sqlite3_column_text(stmt, 6), dec_mother);
-            decrypt_text((const char*)sqlite3_column_text(stmt, 7), dec_blood);
+            decrypt_text((const char*)sqlite3_column_text(stmt, 1), dec_name, sizeof dec_name);
+            decrypt_text((const char*)sqlite3_column_text(stmt, 2), dec_dob, sizeof dec_dob);
+            decrypt_text((const char*)sqlite3_column_text(stmt, 3), dec_gender, sizeof dec_gender);
+            decrypt_text((const char*)sqlite3_column_text(stmt, 4), dec_address, sizeof dec_address);
+            decrypt_text((const char*)sqlite3_column_text(stmt, 5), dec_father, sizeof dec_father);
+            decrypt_text((const char*)sqlite3_column_text(stmt, 6), dec_mother, sizeof dec_mother);
+            decrypt_text((const char*)sqlite3_column_text(stmt, 7), dec_blood, sizeof dec_blood);
 
             gtk_entry_set_text(GTK_ENTRY(uw->entries[1]), dec_name);
             gtk_entry_set_text(GTK_ENTRY(uw->entries[2]), dec_dob);
@@ -958,7 +949,12 @@ static void on_update_save(GtkWidget *widget, gpointer data) {
     memset(&updated, 0, sizeof(Citizen));
     
     strncpy(updated.name, gtk_entry_get_text(GTK_ENTRY(uw->entries[1])), MAX_NAME-1);
-    strncpy(updated.dob, gtk_entry_get_text(GTK_ENTRY(uw->entries[2])), 10);
+    const char *dob = gtk_entry_get_text(GTK_ENTRY(uw->entries[2]));
+    if (!validate_date(dob)) {
+        show_message(uw->dialog, "Error", "Enter a valid DD-MM-YYYY date (1900-2007).", GTK_MESSAGE_ERROR);
+        return;
+    }
+    memcpy(updated.dob, dob, sizeof updated.dob);
     strncpy(updated.gender, gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(uw->entries[3])), 9);
     strncpy(updated.address, gtk_entry_get_text(GTK_ENTRY(uw->entries[4])), MAX_ADDRESS-1);
     strncpy(updated.father_name, gtk_entry_get_text(GTK_ENTRY(uw->entries[5])), MAX_NAME-1);
@@ -1251,10 +1247,10 @@ static void on_qr_generate_clicked(GtkWidget *widget, gpointer data) {
         const char *db_nid = (const char*)sqlite3_column_text(stmt, 0);
         char name[256], dob[256], gender[256], blood[256];
 
-        decrypt_text((const char*)sqlite3_column_text(stmt, 1), name);
-        decrypt_text((const char*)sqlite3_column_text(stmt, 2), dob);
-        decrypt_text((const char*)sqlite3_column_text(stmt, 3), gender);
-        decrypt_text((const char*)sqlite3_column_text(stmt, 4), blood);
+        decrypt_text((const char*)sqlite3_column_text(stmt, 1), name, sizeof name);
+        decrypt_text((const char*)sqlite3_column_text(stmt, 2), dob, sizeof dob);
+        decrypt_text((const char*)sqlite3_column_text(stmt, 3), gender, sizeof gender);
+        decrypt_text((const char*)sqlite3_column_text(stmt, 4), blood, sizeof blood);
         int active = sqlite3_column_int(stmt, 5);
 
         char qr_text[512];
@@ -1368,7 +1364,38 @@ static void on_qr_verify_clicked(GtkWidget *widget, gpointer data) {
     gtk_widget_destroy(dialog);
 }
 //   MAIN  
+// Bind the demo database to a single data key.
+static int matches_demo_key(void) {
+    char *tag = g_strconcat("nid-demo-check:", ENC_KEY, NULL);
+    char *digest = g_compute_checksum_for_string(G_CHECKSUM_SHA256, tag, -1);
+    g_free(tag);
+    sqlite3_stmt *stmt = NULL;
+    int ok = 0;
+    if (sqlite3_exec(db, "CREATE TABLE IF NOT EXISTS demo_config "
+            "(id INTEGER PRIMARY KEY, fingerprint TEXT NOT NULL)", NULL, NULL, NULL)
+            != SQLITE_OK) goto cleanup;
+    if (sqlite3_prepare_v2(db, "INSERT OR IGNORE INTO demo_config VALUES(1, ?)",
+            -1, &stmt, NULL) != SQLITE_OK) goto cleanup;
+    sqlite3_bind_text(stmt, 1, digest, -1, SQLITE_STATIC);
+    if (sqlite3_step(stmt) != SQLITE_DONE) goto cleanup;
+    sqlite3_finalize(stmt);
+    stmt = NULL;
+    if (sqlite3_prepare_v2(db, "SELECT 1 FROM demo_config WHERE id=1 AND fingerprint=?",
+            -1, &stmt, NULL) != SQLITE_OK) goto cleanup;
+    sqlite3_bind_text(stmt, 1, digest, -1, SQLITE_STATIC);
+    ok = sqlite3_step(stmt) == SQLITE_ROW;
+cleanup:
+    sqlite3_finalize(stmt);
+    g_free(digest);
+    return ok;
+}
+
 int main(int argc, char *argv[]) {
+    ENC_KEY = getenv("NID_DATA_KEY");
+    if (!ENC_KEY || strlen(ENC_KEY) < 32) {
+        fprintf(stderr, "Set NID_DATA_KEY to a persistent secret of at least 32 bytes.\n");
+        return 1;
+    }
     gtk_init(&argc, &argv);
     
     apply_css();
@@ -1381,6 +1408,11 @@ int main(int argc, char *argv[]) {
     OpenSSL_add_all_algorithms();
     
     // Check/create admin
+    if (!matches_demo_key()) {
+        fprintf(stderr, "Check NID_DATA_KEY and database permissions.\n");
+        sqlite3_close(db);
+        return 1;
+    }
     char *check_admin = "SELECT COUNT(*) FROM users WHERE username = 'mdnaim';";
     sqlite3_stmt *stmt; 
     int admin_exists = 0; 
@@ -1392,10 +1424,16 @@ int main(int argc, char *argv[]) {
     } 
     
     if(!admin_exists) {
+        const char *initial = getenv("NID_ADMIN_PASSWORD");
+        if (!initial || strlen(initial) < 12) {
+            fprintf(stderr, "First run requires NID_ADMIN_PASSWORD (12 bytes minimum).\n");
+            sqlite3_close(db);
+            return 1;
+        }
         SystemUser admin; 
         strcpy(admin.username, "mdnaim");
         generate_salt(admin.salt);  
-        derive_key("mdnaim2004@", admin.salt, admin.password_hash);
+        derive_key(initial, admin.salt, admin.password_hash);
         admin.role = ADMIN;
         admin.failed_attempts = 0;
         admin.last_login = 0;
