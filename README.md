@@ -2,7 +2,15 @@
 
 A local training application for managing fictional identity records. The browser is the interface. A Django server runs on the same Windows PC and stores records in SQLite.
 
-[Download Windows x64](https://github.com/arafat17469/Secure-NID-Management-System/raw/refs/heads/maintenance/validation-and-ci/downloads/NID-Registry.zip) ? [Technical guide](docs/NID-Registry-Technical-Guide.pdf) ? [Release notes](CHANGELOG.md)
+[Download Windows x64](https://github.com/arafat17469/Secure-NID-Management-System/raw/refs/heads/main/downloads/NID-Registry.zip) ? [Technical guide](docs/NID-Registry-Technical-Guide.pdf) ? [Release notes](CHANGELOG.md)
+
+## Architecture diagrams (PDF)
+
+1. [Windows system architecture](docs/01-NID-System-Architecture.pdf)
+2. [Record data flow and conflict handling](docs/02-NID-Record-Data-Flow.pdf)
+3. [SQLite database relationships](docs/03-NID-Database-Relationships.pdf)
+
+The [original desktop diagrams](docs/legacy) are archived separately.
 
 ## First run
 
