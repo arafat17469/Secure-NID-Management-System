@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="line"><h1>Record directory</h1>
+{% if perms.registry.add_record %}<a class="button" href="/new/">+ New record</a>{% endif %}</div>
+<div class="line cards">
+<a href="/">All records <strong>{{ active|add:archived }}</strong></a>
+<a href="/?status=active">Active <strong>{{ active }}</strong></a>
+<a href="/?status=archived">Archived <strong>{{ archived }}</strong></a>
+</div>
+<section>
+<form class="line" method="get">
+<input name="q" aria-label="Record reference" value="{{ q }}" placeholder="Exact record reference" maxlength="36">
+<select name="status" aria-label="Record status">
+<option value="">All statuses</option>
+<option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+<option value="archived" {% if status == 'archived' %}selected{% endif %}>Archived</option>
+</select>
+<button>Search</button>
+</form>
+{% for row in page %}
+<div class="line item">
+<a href="{% url 'details' row.reference %}">{{ row.reference }}</a>
+<span>{{ row.updated|date:"d M Y ? H:i" }} UTC</span>
+<em>{{ row.active|yesno:"Active,Archived" }}</em>
+</div>
+{% empty %}<p>No matching records. <a href="/">Clear filters</a></p>{% endfor %}
+<div class="line">
+{% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Previous</a>{% endif %}
+<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Next</a>{% endif %}
+</div>
+</section>
+{% endblock %}

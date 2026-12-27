@@ -1,182 +1,54 @@
-# Secure NID Management System
+# NID Registry for Windows
 
-Maintained by [Arafat Rahman](https://github.com/arafat17469) ? [Contributing and tests](CONTRIBUTING.md) ? [Changelog](CHANGELOG.md)
+A local training application for managing fictional identity records. The browser is the interface. A Django server runs on the same Windows PC and stores records in SQLite.
 
-A GTK 3 classroom demo for registering, searching and updating synthetic records in SQLite.
+[Download Windows x64](https://github.com/arafat17469/Secure-NID-Management-System/raw/refs/heads/maintenance/validation-and-ci/downloads/NID-Registry.zip) ? [Technical guide](docs/NID-Registry-Technical-Guide.pdf) ? [Release notes](CHANGELOG.md)
 
-**Original author** [Md Naim](https://github.com/mdnaim2004)
+## First run
 
-> Use fictional data only. The legacy record format uses a fixed IV and lacks authenticated encryption. Historical commits contain a database and embedded credentials. Treat those credentials as public. Never import the bundled database.
+1. Extract the entire ZIP to a writable folder. Open **Start Registry.cmd**.
+2. Press Enter. Create an administrator username and a unique password. Email is optional. Password characters stay hidden while you type.
+3. Sign in at the loopback address printed in the terminal. Keep that window open while using the registry.
+4. Choose **New record**, enter fictional details and save. Copy the reference from the detail page to find the record later.
+5. Sign out and press Ctrl+C in the terminal when finished.
 
-## Start a fresh demo
+No separate Python, database server or cloud account is required. The package is unsigned. Verify the SHA-256 checksum against downloads/SHA256SUMS.txt before use.
 
-On Ubuntu install the build dependencies and start from the repository root.
+## Access and records
 
-~~~bash
-sudo apt install build-essential pkg-config libgtk-3-dev libsqlite3-dev libssl-dev libqrencode-dev
-read -rsp "Persistent random data key (32+ bytes): " NID_DATA_KEY; echo
-read -rsp "Initial admin password (12+ bytes): " NID_ADMIN_PASSWORD; echo
-export NID_DATA_KEY NID_ADMIN_PASSWORD
-bash run.sh
-unset NID_ADMIN_PASSWORD
-~~~
+Under **Accounts**, create a user, reopen the account and assign one group. Leave staff and superuser access disabled for ordinary operators.
 
-Sign in as **mdnaim** with the password you chose. Keep the same randomly generated data key in a password manager for every launch. The first launch binds the new nid_demo.db to that key. Later launches only need NID_DATA_KEY. Existing national_id.db files are left untouched. On Windows use MSYS2 MinGW with equivalent packages and Bash.
+| Group | Directory and details | Create, edit, archive and restore | Activity |
+| --- | --- | --- | --- |
+| Registry readers | Yes | No | No |
+| Registry editors | Yes | Yes | No |
+| Registry auditors | Yes | No | Yes |
 
-## Record management
+The directory supports exact UUID lookup, status filters and paging. Changes require the current revision. If an edit conflicts, reopen the record before saving again. Archiving preserves history. The detail view shows the latest 20 events to authorized users.
 
-Register fictional citizens, look up an ID, edit or deactivate records, and inspect the audit log. Dates must be real calendar dates in DD-MM-YYYY. Both forms preserve the original 1900?2007 course constraint.
+## Backup and restore
 
-## License scope
+The Windows launcher stores data under **%LOCALAPPDATA%\\NIDRegistry**. Stop the server before maintenance. Reopen the launcher and choose **B**. Copy the encrypted .nid snapshot to separate storage and save the one-time displayed recovery key separately.
 
-[MIT](LICENSE-MIT) applies only to the new standalone date validator and its tests. The original author described the application as educational and academic. This edition grants no additional rights to the original application, diagrams, or slides.
+For recovery, keep the original data folder under a different name. Start the launcher, choose **R**, enter the backup path and recovery key, then restart. Existing data is never overwritten. Check a known reference and its activity after recovery. Losing both the keys and access to the original installation makes recovery impossible.
 
-## Level 0 DFD
+## Security boundaries
 
-```
-                    ┌────────────────────────────────┐
-                    │                                │
-                    │         ADMIN USER             │
-                    │        (mdnaim/etc.)           │
-                    │                                │
-                    └───────┬────────────────▲───────┘
-                            │                │
-              Login Info    │                │  Login Result
-              Citizen Data  │                │  Citizen Info
-              NID Request   │                │  QR Code
-              CRUD Command  │                │  Audit Logs
-                            │                │  Error/Success
-                            ▼                │
-                ┌───────────────────────────────────┐
-                │                                   │
-                │            P0                     │
-                │   NATIONAL ID MANAGEMENT          │
-                │          SYSTEM                   │
-                │                                   │
-                └───┬──────────┬──────────┬─────────┘
-                    │          │          │
-          Read/Write│  Read/   │   Write  │
-          Citizen   │  Verify  │   Log    │
-                    ▼          ▼          ▼
-            ┌───────────┐ ┌─────────┐ ┌────────────┐
-            │    D1     │ │   D2    │ │    D3      │
-            │ CITIZENS  │ │  USERS  │ │ AUDIT_LOGS │
-            │    DB     │ │   DB    │ │    DB      │
-            └───────────┘ └─────────┘ └────────────┘
+Use synthetic records only. This is an educational project, independent of government systems. Personal fields are encrypted with Fernet. References, timestamps, account metadata and event history remain visible in SQLite. Local keys are stored beside the database. Anyone controlling the Windows account can access both. The activity log is not tamper-proof.
 
-                            │
-                            │ QR Code Output
-                            ▼
-                ┌───────────────────────────────┐
-                │   MOBILE / VERIFIER           │
-                │   (QR Scanner)                │
-                └───────────────────────────────┘
-```
+The server listens on 127.0.0.1 over local HTTP. Do not expose it to a network. Sessions expire after 15 minutes of inactivity. Five failed logins for the same username and IP trigger a 15-minute cooldown.
 
----
+## Project files
 
-## Level 1 DFD
+- [Development and checks](CONTRIBUTING.md)
+- [Classic GTK application](docs/Legacy-Desktop.md) and [original diagrams](docs/legacy)
+- [MIT scope](LICENSE-MIT) for the new registry code and standalone date checks. Bundled dependencies retain their own licenses.
 
-```text
-┌─────────────────┐                                       ┌──────────────────┐
-│   ADMIN USER    │                                       │ MOBILE/VERIFIER  │
-└────────┬────────┘                                       └────────▲─────────┘
-         │                                                         │
-         │ username,                                            QR Code
-         │ password                                              Image
-         ▼                                                         │
-┌─────────────────────┐    query user       ┌──────────────────┐   │
-│        P1           │────────────────────▶│       D2         │   │
-│  USER               │◀────────────────────│     USERS DB     │   │
-│  AUTHENTICATION     │  hash, salt         └──────────────────┘   │
-└────────┬────────────┘                                            │
-         │ login success/fail                                      │
-         ▼                                                         │
-┌─────────────────────────────────────────────────────────────┐    │
-│              ADMIN DASHBOARD (Session)                     │     │ 
-└──┬──────────┬──────────┬──────────┬──────────┬─────────────┘     │
-   │          │          │          │          │                   │
-   │ Register │ Update   │ Delete   │ Search   │ QR Request        │
-   │ Data     │ Data     │ NID      │ NID      │ (NID)             │
-   ▼          ▼          ▼          ▼          ▼                   │
-┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────────────┐     │
-│   P2   │ │   P2   │ │   P3   │ │   P4   │ │      P5        │─────┘
-│REGISTER│ │ UPDATE │ │ DELETE │ │ SEARCH │ │ QR GENERATION  │
-│CITIZEN │ │CITIZEN │ │CITIZEN │ │CITIZEN │ │ & VERIFICATION │
-└───┬────┘ └───┬────┘ └───┬────┘ └───┬────┘ └───────┬────────┘
-    │INSERT    │UPDATE    │DELETE    │SELECT        │SELECT
-    ▼          ▼          ▼          ▼              ▼
-┌────────────────────────────────────────────────────────────┐
-│                           D1                               │
-│                     CITIZENS DB                            │
-│ (nid, name, dob, gender, address, father_name,             │
-│  mother_name, blood_group, is_active,                      │
-│  created_at, last_modified)                                │
-└────────────────────────────────────────────────────────────┘
-         ▲            ▲           ▲          ▲        ▲
-         │            │           │          │        │
-         │ citizen    │ updated   │ success  │ citizen│ citizen
-         │ saved      │ record    │ deleted  │ record │ record
-         │            │           │          │        │
-         ▼            ▼           ▼          ▼        ▼
-┌────────────────────────────────────────────────────────────┐
-│                           ADMIN                            │
-│      (Success/Error Messages, Citizen Details)             │
-└────────────────────────────────────────────────────────────┘
+The web edition starts with a separate database. It does not import the legacy database or implement the classic QR workflow. Old repository history contains embedded credentials and a database. Never reuse them.
 
-   Each CRUD/QR process also sends log info ──────┐
-                                                  ▼
-                                       ┌──────────────────┐
-                                       │       P6         │
-                                       │ AUDIT LOGGING    │
-                                       │ (log_activity)   │
-                                       └────────┬─────────┘
-                                                │ INSERT
-                                                ▼
-                                       ┌──────────────────┐
-                                       │       D3         │
-                                       │  AUDIT_LOGS DB   │
-                                       │ (id, nid,        │
-                                       │  timestamp,      │
-                                       │  activity_type)  │
-                                       └──────────────────┘
-                                                │
-                                                │ View Logs
-                                                ▼
-                                       ┌──────────────────┐
-                                       │       P7         │
-                                       │  VIEW AUDIT      │
-                                       │     LOGS         │
-                                       └────────┬─────────┘
-                                                │
-                                                ▼
-                                             ADMIN
-```
+## Contributors
 
----
----
-
-## Database Tables
-
-### citizens
-
-Stores citizen information:
-
-- NID
-- Name
-- DOB
-- Gender
-- Address
-- Parents Information
-- Blood Group
-- Status
-
-### users
-
-Stores admin password hashes and account metadata.
-
-### audit_logs
-
-Stores system activity history.
-
----
+- **Md Naim** ? original desktop application and cross-platform build support
+- **Md. Meahadi Hasan** ? desktop code and documentation
+- **MD Sohanur Rahman** ? desktop code
+- **[Arafat Rahman](https://github.com/arafat17469)** ? primary contributor and maintainer, Windows edition and full-stack registry

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{% if row.pk %}Record details{% else %}New record{% endif %}</h1>
+<a href="/">? Directory</a>
+<section>
+{% if row.pk %}<p>{{ row.reference }} ? {{ row.active|yesno:"Active,Archived" }} ? Revision {{ row.revision }}</p>{% endif %}
+<form method="post">{% csrf_token %}{{ form.as_p }}
+{% if editable %}<button>Save record</button>{% endif %}</form>
+{% if row.pk and perms.registry.change_record %}
+<form method="post" action="{% url 'toggle' row.reference %}">{% csrf_token %}
+<input type="hidden" name="revision" value="{{ row.revision }}">
+<button class="secondary">{{ row.active|yesno:"Archive,Restore" }} record</button></form>
+{% endif %}
+</section>
+{% if events %}
+<section><h2>Recent activity</h2>
+{% for event in events %}<div class="line item"><b>{{ event.action }}</b>{{ event.actor.username }}<span>{{ event.timestamp|date:"d M Y ? H:i" }} UTC</span></div>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

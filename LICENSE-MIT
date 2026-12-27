@@ -1,4 +1,4 @@
-Scope: dob.h and test_dob.c only. The original application and other assets are excluded.
+Scope: dob.h, test_dob.c, portal/, registry/, desktop.py, init_demo.py, manage.py, build_windows.py, smoke_windows.py and docs/render.py. Excludes legacy application sources, diagrams, slides, third-party packages and generated static assets.
 
 MIT License
 

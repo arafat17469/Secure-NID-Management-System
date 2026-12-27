@@ -12,3 +12,17 @@ jobs:
       - run: cc -std=c11 -Wall -Wextra -Werror test_dob.c -o test_dob
       - run: ./test_dob
       - run: cc nid_system.c -o nid_system $(pkg-config --cflags --libs gtk+-3.0 sqlite3 openssl libqrencode)
+  registry:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python init_demo.py
+      - run: python manage.py collectstatic --noinput
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test
+      - run: python smoke_windows.py

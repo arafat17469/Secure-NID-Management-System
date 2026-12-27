@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="login">
+<h1>Staff sign in</h1>
+<form method="post">{% csrf_token %}{{ form.as_p }}
+<button>Sign in</button></form>
+<p>Sessions expire after 15 minutes of inactivity.</p>
+</section>
+{% endblock %}

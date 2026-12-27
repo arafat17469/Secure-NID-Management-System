@@ -7,3 +7,11 @@ build_and_run
 test_dob
 .env*
 *.pdb
+
+.demo-keys.json
+*.sqlite3*
+__pycache__/
+staticfiles/
+.venv/
+*.pyc
+*.nid
