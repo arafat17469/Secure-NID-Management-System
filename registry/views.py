@@ -65,6 +65,9 @@ def details(request, ref=None):
         row.seal(fields)
         if creating:
             row.save()
+        elif getattr(request, "nexus_review", False):
+            from nexus.workflow import propose
+            return propose(request, row, version)
         elif not Record.objects.filter(pk=row.pk, revision=version, active=True).update(
                 payload=row.payload, revision=version + 1, updated=now()):
             return conflict()

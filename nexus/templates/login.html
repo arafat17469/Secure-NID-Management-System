@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}<section class="login">
+<small>NID NEXUS · TRAINING ONLY</small>
+<h1>Staff sign in</h1>
+<p>Independent demo. This is not a government NID service. Never enter real identity data.</p>
+<p lang="bn">এটি সরকারি সেবা নয়। শুধু কাল্পনিক তথ্য ব্যবহার করুন।</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Sign in</button></form>
+</section>{% endblock %}

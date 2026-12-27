@@ -1,4 +1,12 @@
-# NID Registry for Windows
+# NID Nexus | Digital Identity Management Platform
+
+**Independent demo for synthetic data only. This is not a government NID system.**
+
+[Web setup and deployment](docs/Nexus.md) | [Next.js dashboard](web/app) | [Django services](nexus)
+
+Run **Start Nexus.cmd** from this source checkout with Python 3.12 and Node 24 for the bilingual dashboard, authenticator login, correction approvals, signed training cards and activity reports. Docker Compose pairs the web application with PostgreSQL. The Windows ZIP below is the separate classic edition.
+
+## NID Registry for Windows
 
 A local training application for managing fictional identity records. The browser is the interface. A Django server runs on the same Windows PC and stores records in SQLite.
 

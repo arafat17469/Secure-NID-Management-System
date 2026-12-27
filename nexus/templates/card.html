@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}<section class="login">
+<small>NID NEXUS ? SAMPLE ONLY ? NO LEGAL VALUE</small>
+<h1>{% if image %}Training card{% else %}Active record verified{% endif %}</h1>
+<code>{{ ref }}</code>
+{% if image %}<img width="100%" src="data:image/png;base64,{{ image }}" alt="Signed verification code"><p>Staff sign-in required. Valid for five minutes or until the record changes.</p><h2>Offline receipt</h2><img width="100%" alt="ECDSA training receipt" src="data:image/png;base64,{{ offline }}"><p>Signature only. Offline verification cannot check revocation.</p>{% endif %}
+<a href="/">Return to dashboard</a></section>{% endblock %}

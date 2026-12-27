@@ -21,7 +21,10 @@ import os
 from datetime import timedelta
 
 STORAGE = Path(os.getenv("NID_STORAGE", BASE_DIR))
-config = json.loads((STORAGE / ".demo-keys.json").read_text())
+if os.getenv("DJANGO_SETTINGS_MODULE") == "nexus.settings" and os.getenv("NEXUS_LOCAL") != "1":
+    config = {"secret": os.environ["NEXUS_SECRET"], "key": os.environ["NEXUS_DATA_KEY"]}
+else:
+    config = json.loads((STORAGE / ".demo-keys.json").read_text())
 SECRET_KEY = config["secret"]
 DATA_KEY = config["key"]
 DEBUG = False
@@ -35,7 +38,7 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 CSRF_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = os.getenv("NID_HTTPS") == "1"
 SECURE_SSL_REDIRECT = SESSION_COOKIE_SECURE
-SECURE_REFERRER_POLICY = "no-referrer"
+SECURE_REFERRER_POLICY = "same-origin"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = timedelta(minutes=15)

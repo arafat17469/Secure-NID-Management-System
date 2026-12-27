@@ -1,0 +1,13 @@
+**
+!requirements*.txt
+!portal/**
+!registry/**
+!nexus/**
+!manage.py
+!web/**
+web/node_modules
+web/out
+web/.next
+**/__pycache__
+**/*.pem
+**/.env*

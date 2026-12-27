@@ -1,0 +1,35 @@
+name: Nexus
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NEXUS_LOCAL: "1"
+      DJANGO_SETTINGS_MODULE: nexus.settings
+      NEXUS_TEST_DB: postgresql://postgres:ci@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pip install -r requirements-web.txt
+      - run: npm ci && npm run build && npm test
+        working-directory: web
+      - run: python init_demo.py && python nexus/keygen.py
+      - run: python manage.py collectstatic --noinput
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test nexus.checks_web
+      - run: docker build -t nexus-ci .

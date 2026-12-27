@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<section><h1>End this session?</h1><form method="post" action="/logout/">{% csrf_token %}<button>Sign out</button></form></section>{% endblock %}

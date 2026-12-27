@@ -15,3 +15,10 @@ staticfiles/
 .venv/
 *.pyc
 *.nid
+web/node_modules/
+web/.next/
+web/out/
+webstatic/
+*.tsbuildinfo
+*.pem
+.venv-nexus/

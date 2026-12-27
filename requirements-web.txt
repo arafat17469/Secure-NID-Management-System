@@ -1,0 +1,9 @@
+-r requirements.txt
+dj-database-url==3.2.0
+djangorestframework==3.18.3
+gunicorn==27.0.1
+openpyxl==3.1.5
+psycopg[binary]==3.3.11
+PyOTP==2.12.5
+qrcode==8.3.1
+reportlab==5.2.0

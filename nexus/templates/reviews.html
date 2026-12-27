@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<h1>Correction requests</h1><a href="/">Dashboard</a>
+{% for item,fields in items %}<section>
+<strong>{{ item.state }} · #{{ item.pk }}</strong> · {{ item.maker }} · {{ item.created }}
+<p><a href="/records/{{ item.record.reference }}/">{{ item.record.reference }}</a> · Revision {{ item.version }}</p>
+{% if fields %}<p>{{ fields.name }} · {{ fields.birth }} · {{ fields.address }}</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="request" value="{{ item.pk }}"><button name="decision" value="Approved">Approve</button> <button class="secondary" name="decision" value="Rejected">Reject</button></form>{% endif %}
+</section>{% empty %}<p>No pending or recent corrections.</p>{% endfor %}
+{% endblock %}

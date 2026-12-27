@@ -1,0 +1,21 @@
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui}
+.shell{--bg:#f2f5fa;--paper:white;--ink:#192f45;--muted:#54697f;--line:#dae3eb;--accent:#00695f;background:var(--bg);color:var(--ink);min-height:100vh;display:grid;grid-template-columns:225px 1fr}
+.dark{--bg:#0a1724;--paper:#13283b;--ink:#eef6ff;--muted:#bfd3e5;--line:#305068;--accent:#63deca;color-scheme:dark}
+aside{background:#10273b;color:white;padding:36px 20px}
+aside a,strong,.cta,header,nav,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+aside a,strong{padding:14px;color:#e6f2fe}strong{font-size:20px;margin-bottom:30px}strong svg{color:#51d3ba}
+aside a:hover{background:#214661;border-radius:10px}
+main{margin:auto;width:min(94%,1120px);padding:32px 0;align-self:start;margin-top:0;min-width:0}
+a{color:var(--accent);text-decoration:none;font-weight:600}a:hover{text-decoration:underline}
+button,input,select,.cta{border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;color:inherit;background:var(--paper);cursor:pointer}
+input{flex:1;min-width:140px;cursor:text}button:disabled{opacity:.4}svg{vertical-align:middle;width:19px}
+.cta{background:#06776c;color:white;border:none}header,.row{justify-content:space-between}h1{font-size:clamp(24px,3vw,36px);letter-spacing:-.04em;margin:24px 0 0}h2{font-size:20px}
+.cards{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:16px;margin-top:24px}
+section,article{background:var(--paper);border-radius:18px;border:1px solid var(--line);padding:20px}
+article svg{margin-right:10px;color:var(--accent)}b{display:block;font-size:42px;margin-top:14px}
+section{margin-top:20px}small{font-size:13px;color:var(--muted)}nav small{margin-right:auto}
+.row{border-top:1px solid var(--line);padding:16px 0;margin-top:10px;overflow-wrap:anywhere}
+em{font-size:13px;color:var(--accent);font-style:normal}footer{justify-content:flex-end}
+.bars{display:flex;align-items:end;height:74px;gap:7px}.bars button{padding:0;position:relative;flex:1;background:#21ab98;border:0;border-radius:5px}
+.bars span{position:absolute;top:-21px;left:0;width:100%;font-size:12px}.bars button:hover{background:#498ae4}
+@media(max-width:900px){.shell{display:block}aside{display:flex;flex-wrap:wrap;padding:10px}strong{width:100%;margin:0}aside a{font-size:13px;padding:8px}.cards{grid-template-columns:1fr 1fr}.cards article:last-child{grid-column:span 2}.row a:first-child{width:100%}section,article{padding:13px}}

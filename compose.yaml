@@ -1,0 +1,58 @@
+services:
+  gateway:
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443"]
+    command: ["caddy", "reverse-proxy", "--from", "${NEXUS_HOST:?}", "--to", "app:8000"]
+    volumes: ["certs:/data"]
+    depends_on: [app]
+  app:
+    build: .
+    environment:
+      NEXUS_HOST: ${NEXUS_HOST:?}
+      NEXUS_SECRET: ${NEXUS_SECRET:?}
+      NEXUS_DATA_KEY: ${NEXUS_DATA_KEY:?}
+      DATABASE_URL: postgresql://registry:${PGPASSWORD:?}@db/registry
+      NEXUS_SIGNING_PATH: /run/secrets/signing
+    secrets: [signing]
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: registry
+      POSTGRES_PASSWORD: ${PGPASSWORD:?}
+    volumes: ["database:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U registry"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  snapshots:
+    image: postgres:16-alpine
+    user: postgres
+    environment:
+      PGPASSWORD: ${PGPASSWORD:?}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes: ["backups:/var/lib/postgresql/data"]
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        umask 077
+        cd /var/lib/postgresql/data
+        while true; do
+          pg_dump -h db -U registry -Fc registry > pending.tmp
+          pg_restore -l pending.tmp >/dev/null
+          mv pending.tmp "registry-$$(date -u +%Y%m%dT%H%M%SZ).dump"
+          sleep 86400
+        done
+    restart: on-failure
+secrets:
+  signing:
+    file: ./nexus-private.pem
+volumes:
+  certs:
+  database:
+  backups:
