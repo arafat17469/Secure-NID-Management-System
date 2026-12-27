@@ -1,0 +1,13 @@
+NID Nexus repository licensing
+
+The MIT License in LICENSE-MIT applies to the components named in that
+file. Copyright (c) 2026 Arafat Rahman. Retain the copyright and permission
+notice when distributing copies or substantial portions of that software.
+
+This repository also contains legacy C application sources, presentation
+materials, diagrams, and bundled third-party software. The MIT grant above
+does not extend to these materials. Consult the original rights holders for
+any permissions not already granted. Dependencies and bundled runtimes
+retain their own licenses and notices.
+
+For the full MIT terms and the covered file list, see LICENSE-MIT.
